@@ -1,5 +1,10 @@
 # build output
 dist/
+
+# changed-files upload folder and state (see frontend/scripts/deploy-prep.mjs)
+dist-changed/
+.deploy-state.json
+.deploy-pending.json
 # generated types
 .astro/
 

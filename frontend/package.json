@@ -9,7 +9,10 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "deploy-prep": "node scripts/deploy-prep.mjs",
+    "deploy-confirm": "node scripts/deploy-prep.mjs confirm",
+    "deploy-baseline": "node scripts/deploy-prep.mjs baseline"
   },
   "dependencies": {
     "@astrojs/react": "^7.0.1",
