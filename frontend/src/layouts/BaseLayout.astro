@@ -6,11 +6,7 @@ import Header from "../components/layout/Header.astro";
 import Footer from "../components/layout/Footer.astro";
 import { ChevronUp } from "@lucide/astro";
 import { withBase, withTrailingSlash } from "../lib/url";
-
-// The GitHub Pages preview build (STAGING=true, see astro.config.mjs) is a
-// temporary client-review deployment that must never be indexed — it
-// overrides whatever `noindex` a page passes in.
-const isStaging = import.meta.env.STAGING === "true";
+import { ALLOW_INDEXING } from "../lib/seo";
 
 interface Breadcrumb {
   name: string;
@@ -34,7 +30,7 @@ interface Props {
 const {
   title = "WAYGGO Charters — B2B Ground Transportation in North America",
   description = "WAYGGO Charters connects international tour operators and travel agents to 500+ vetted ground transportation operators across the USA and Canada. Motorcoaches, minibuses, vans, and shuttles for every group size.",
-  ogImage = "/logo.png",
+  ogImage = "/og-image.png",
   canonical,
   noindex = false,
   breadcrumbs,
@@ -42,8 +38,10 @@ const {
   nextHref,
 } = Astro.props;
 
-const siteOrigin = Astro.site ?? new URL("https://wayggo.com");
+const siteOrigin = Astro.site ?? new URL("https://wayggocharters.com");
 const canonicalURL = canonical ?? new URL(Astro.url.pathname, siteOrigin).href;
+// Social platforms only accept an absolute image URL.
+const ogImageURL = new URL(ogImage, siteOrigin).href;
 
 // Sitewide entity — defined once here rather than per-page. Only fields backed
 // by real, already-published site data (see Footer/TopBar) are included;
@@ -54,14 +52,14 @@ const organizationSchema = {
   "@type": "Organization",
   name: "WAYGGO Charters",
   url: new URL("/", siteOrigin).href,
-  logo: new URL("/logo.png", siteOrigin).href,
-  email: "operations@wayggo.com",
-  telephone: "+1-800-555-9248",
+  logo: new URL("/web-app-manifest-512x512.png", siteOrigin).href,
+  email: "info@wayggocharters.com",
+  telephone: "+1-347-506-1230",
   contactPoint: {
     "@type": "ContactPoint",
     contactType: "customer service",
-    email: "operations@wayggo.com",
-    telephone: "+1-800-555-9248",
+    email: "info@wayggocharters.com",
+    telephone: "+1-347-506-1230",
   },
 };
 
@@ -95,25 +93,29 @@ const breadcrumbSchema = breadcrumbs && breadcrumbs.length > 0 ? {
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {isStaging
+    {!ALLOW_INDEXING
       ? <meta name="robots" content="noindex, nofollow" />
       : noindex && <meta name="robots" content="noindex, follow" />}
     <meta property="og:site_name" content="WAYGGO Charters" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={ogImage} />
+    <meta property="og:image" content={ogImageURL} />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image" content={ogImageURL} />
 <link rel="preload" href={withBase("/fonts/nunito-latin-wght-normal.woff2")} as="font" type="font/woff2" crossorigin />
     <link rel="canonical" href={canonicalURL} />
     {prevHref && <link rel="prev" href={new URL(prevHref, siteOrigin).href} />}
     {nextHref && <link rel="next" href={new URL(nextHref, siteOrigin).href} />}
+    <link rel="icon" type="image/png" href={withBase("/favicon-96x96.png")} sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href={withBase("/favicon.svg")} />
-    <link rel="icon" href={withBase("/favicon.ico")} />
+    <link rel="shortcut icon" href={withBase("/favicon.ico")} />
+    <link rel="apple-touch-icon" sizes="180x180" href={withBase("/apple-touch-icon.png")} />
+    <meta name="apple-mobile-web-app-title" content="Wayggo" />
+    <link rel="manifest" href={withBase("/site.webmanifest")} />
     <script is:inline type="application/ld+json" set:html={JSON.stringify(organizationSchema)} />
     {breadcrumbSchema && (
       <script is:inline type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />

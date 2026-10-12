@@ -8,7 +8,7 @@ import ChipCloud from "../../components/sections/ChipCloud.astro";
 import FleetOverview from "../../components/sections/FleetOverview.astro";
 import PartnerCTA from "../../components/sections/PartnerCTA.astro";
 import ClosingStatement from "../../components/sections/ClosingStatement.astro";
-import heroImg from "../../assets/tourtype/Sports Teams & Fan Group Travel.png";
+import heroImg from "../../assets/services/Sports Teams & Fan Group Travel.png";
 import { MapPin, Luggage, Calendar, Zap } from "@lucide/astro";
 
 const features = [
@@ -81,14 +81,14 @@ const planning = [
   { title: "Vehicle Requirements", desc: "Does the group need one vehicle or different transportation configurations for different parts of the itinerary?" },
 ];
 
-const pageURL = new URL(Astro.url.pathname, Astro.site ?? "https://wayggo.com").href;
+const pageURL = new URL(Astro.url.pathname, Astro.site ?? "https://wayggocharters.com").href;
 const serviceSchema = {
   "@context": "https://schema.org",
   "@type": "Service",
   name: "Sports Team & Fan Group Transportation",
   description: "Game day transportation, team charters, and fan group buses across North America.",
   url: pageURL,
-  provider: { "@type": "Organization", name: "WAYGGO Charters", url: new URL("/", Astro.site ?? "https://wayggo.com").href },
+  provider: { "@type": "Organization", name: "WAYGGO Charters", url: new URL("/", Astro.site ?? "https://wayggocharters.com").href },
   areaServed: ["United States", "Canada"],
   serviceType: "Sports Group Ground Transportation",
 };

@@ -11,12 +11,9 @@ export function withTrailingSlash(path: string): string {
   return `${pathname}/${suffix}`;
 }
 
-// Prefixes an internal, root-relative path (e.g. "/contact") with the
-// configured base path so links keep working when the site is deployed
-// under a subpath (GitHub Pages project sites: /<repo>/...), and gives page
-// links their trailing slash. When `base` is "/" (the real-domain build) the
-// prefix is a no-op — nothing here needs to change when astro.config.mjs
-// switches to the real domain.
+// Every internal link goes through here: gives page links their trailing
+// slash, and prefixes Astro's `base` path if one is ever configured (it isn't
+// — the site is served from the domain root, so the prefix is a no-op).
 export function withBase(path: string): string {
   const target = withTrailingSlash(path);
   const base = import.meta.env.BASE_URL;

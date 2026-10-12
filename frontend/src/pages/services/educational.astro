@@ -8,7 +8,7 @@ import ChipCloud from "../../components/sections/ChipCloud.astro";
 import FleetOverview from "../../components/sections/FleetOverview.astro";
 import PartnerCTA from "../../components/sections/PartnerCTA.astro";
 import ClosingStatement from "../../components/sections/ClosingStatement.astro";
-import heroImg from "../../assets/tourtype/Educational & Student Tours.png";
+import heroImg from "../../assets/services/Educational & Student Tours.png";
 import { ShieldCheck, Users, Clock, Smartphone } from "@lucide/astro";
 
 const features = [
@@ -70,14 +70,14 @@ const whatToInclude = [
   { title: "Special Requirements", desc: "Luggage, equipment, accessibility considerations, or other transportation needs." },
 ];
 
-const pageURL = new URL(Astro.url.pathname, Astro.site ?? "https://wayggo.com").href;
+const pageURL = new URL(Astro.url.pathname, Astro.site ?? "https://wayggocharters.com").href;
 const serviceSchema = {
   "@context": "https://schema.org",
   "@type": "Service",
   name: "Educational & Student Group Transportation",
   description: "Safe, organized ground transportation for student groups and educational tours across North America.",
   url: pageURL,
-  provider: { "@type": "Organization", name: "WAYGGO Charters", url: new URL("/", Astro.site ?? "https://wayggo.com").href },
+  provider: { "@type": "Organization", name: "WAYGGO Charters", url: new URL("/", Astro.site ?? "https://wayggocharters.com").href },
   areaServed: ["United States", "Canada"],
   serviceType: "Educational Group Ground Transportation",
 };

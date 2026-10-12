@@ -9,7 +9,7 @@ import ChipCloud from "../../components/sections/ChipCloud.astro";
 import FleetOverview from "../../components/sections/FleetOverview.astro";
 import PartnerCTA from "../../components/sections/PartnerCTA.astro";
 import ClosingStatement from "../../components/sections/ClosingStatement.astro";
-import heroImg from "../../assets/tourtype/Wedding & Special Events.png";
+import heroImg from "../../assets/services/Wedding & Special Events.png";
 import { Star, User, Clock, Heart, RefreshCw, Bus, Send, Sunrise, LayoutGrid, MapPin } from "@lucide/astro";
 
 const highlights = [
@@ -93,14 +93,14 @@ const shareDetails = [
   { title: "Multi-Day Activities", desc: "Are there welcome events, rehearsals, excursions, or farewell activities?" },
 ];
 
-const pageURL = new URL(Astro.url.pathname, Astro.site ?? "https://wayggo.com").href;
+const pageURL = new URL(Astro.url.pathname, Astro.site ?? "https://wayggocharters.com").href;
 const serviceSchema = {
   "@context": "https://schema.org",
   "@type": "Service",
   name: "Wedding & Special Event Group Transportation",
   description: "Luxury coach and shuttle services for destination weddings, wedding parties, and special events across North America.",
   url: pageURL,
-  provider: { "@type": "Organization", name: "WAYGGO Charters", url: new URL("/", Astro.site ?? "https://wayggo.com").href },
+  provider: { "@type": "Organization", name: "WAYGGO Charters", url: new URL("/", Astro.site ?? "https://wayggocharters.com").href },
   areaServed: ["United States", "Canada"],
   serviceType: "Wedding & Event Group Ground Transportation",
 };

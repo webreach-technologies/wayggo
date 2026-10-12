@@ -35,7 +35,7 @@ const pkg = entry.data;
 
 const heroImg = pkg.heroImage ?? defaultHeroImg;
 
-const siteOrigin = Astro.site ?? new URL("https://wayggo.com");
+const siteOrigin = Astro.site ?? new URL("https://wayggocharters.com");
 const pageURL = new URL(Astro.url.pathname, siteOrigin).href;
 const priceValue = Number(pkg.price.replace(/[^0-9.]/g, ""));
 
