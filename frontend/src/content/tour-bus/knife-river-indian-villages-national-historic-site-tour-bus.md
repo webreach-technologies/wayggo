@@ -71,7 +71,7 @@ itinerary:
     title: "Indigenous History & Photography"
     desc: "Time learning about Hidatsa culture and photographing the landscape."
   - day: "Afternoon"
-    title: "Central ND Sights & Departure"
+    title: "Central North Dakota Sights & Departure"
     desc: "Time for a nearby central North Dakota attraction before hotel or airport drop-off."
 
 faqs:

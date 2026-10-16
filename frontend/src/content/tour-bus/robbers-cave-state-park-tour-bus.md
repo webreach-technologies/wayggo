@@ -71,7 +71,7 @@ itinerary:
     title: "Hiking & Photography"
     desc: "Time on the trails and photographing the rock formations."
   - day: "Afternoon"
-    title: "Southeastern OK Sights & Departure"
+    title: "Southeastern Oklahoma Sights & Departure"
     desc: "Time for a nearby southeastern Oklahoma attraction before hotel or airport drop-off."
 
 faqs:

@@ -71,7 +71,7 @@ itinerary:
     title: "Trails & Photography"
     desc: "Time on the trails and photographing the forests and streams."
   - day: "Afternoon"
-    title: "South-Central OK Sights & Departure"
+    title: "South-Central Oklahoma Sights & Departure"
     desc: "Time for a nearby south-central Oklahoma attraction before hotel or airport drop-off."
 
 faqs:

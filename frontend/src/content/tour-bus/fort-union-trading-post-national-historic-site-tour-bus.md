@@ -19,7 +19,7 @@ cardHighlights:
   - "Indigenous & Regional History"
   - "Upper Missouri River"
   - "Educational Value"
-  - "Western ND Connection"
+  - "Western North Dakota Connection"
   - "Group-Friendly Storage"
 included:
   - "Minibus/van for the day"
@@ -46,7 +46,7 @@ tourHighlights:
   - "Indigenous & Regional History"
   - "Upper Missouri River"
   - "Educational Value"
-  - "Western ND Connection"
+  - "Western North Dakota Connection"
   - "Group-Friendly Storage"
 
 thingsToDo:
@@ -71,7 +71,7 @@ itinerary:
     title: "Fur Trade History & Photography"
     desc: "Time learning about the fur trade era and photographing the site."
   - day: "Afternoon"
-    title: "Western ND Sights & Departure"
+    title: "Western North Dakota Sights & Departure"
     desc: "Time for a nearby western North Dakota attraction before hotel or airport drop-off."
 
 faqs:

@@ -71,7 +71,7 @@ itinerary:
     title: "Mountain Scenery & Photography"
     desc: "Time exploring the mountain landscapes and photographing the wildlife."
   - day: "Afternoon"
-    title: "Southwestern OK Sights & Departure"
+    title: "Southwestern Oklahoma Sights & Departure"
     desc: "Time for a nearby southwestern Oklahoma attraction before hotel or airport drop-off."
 
 faqs:

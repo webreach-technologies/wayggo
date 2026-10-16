@@ -19,7 +19,7 @@ cardHighlights:
   - "Education"
   - "International Significance"
   - "US-Canada Friendship"
-  - "Northern ND Connection"
+  - "Northern North Dakota Connection"
   - "Group-Friendly Storage"
 included:
   - "Minibus/van for the day"
@@ -46,7 +46,7 @@ tourHighlights:
   - "Education"
   - "International Significance"
   - "US-Canada Friendship"
-  - "Northern ND Connection"
+  - "Northern North Dakota Connection"
   - "Group-Friendly Storage"
 
 thingsToDo:
@@ -71,7 +71,7 @@ itinerary:
     title: "Monuments & Photography"
     desc: "Time viewing the monuments and photographing the gardens."
   - day: "Afternoon"
-    title: "Northern ND Sights & Departure"
+    title: "Northern North Dakota Sights & Departure"
     desc: "Time for a nearby northern North Dakota attraction before hotel or airport drop-off."
 
 faqs:

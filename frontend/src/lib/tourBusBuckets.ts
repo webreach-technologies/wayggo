@@ -183,7 +183,7 @@ export function bucketSeo(bucket: Bucket, page: number, totalInBucket: number) {
   return {
     title: `${stateName(bucket.state)} Group Tour Bus${pageSuffix} — WAYGGO Charters`,
     description: `Ready-to-book group tour bus itineraries in ${stateName(bucket.state)}, ${bucket.country} for international travelers. Motorcoaches, buses, and vans included.`,
-    badge: `${totalInBucket} ${bucket.country} · ${bucket.state} Tour Bus${plural(totalInBucket)}`,
+    badge: `${totalInBucket} ${bucket.country} · ${stateName(bucket.state)} Tour Bus${plural(totalInBucket)}`,
   };
 }
 

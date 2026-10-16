@@ -71,7 +71,7 @@ itinerary:
     title: "Wildlife & Photography"
     desc: "Time observing wildlife and photographing the badlands formations."
   - day: "Afternoon"
-    title: "Western ND Sights & Departure"
+    title: "Western North Dakota Sights & Departure"
     desc: "Time for a nearby western North Dakota attraction before hotel or airport drop-off."
 
 faqs:

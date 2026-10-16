@@ -71,7 +71,7 @@ itinerary:
     title: "Reflection & Photography"
     desc: "Time for reflection and photographing the mountain surroundings."
   - day: "Afternoon"
-    title: "Southwestern OK Sights & Departure"
+    title: "Southwestern Oklahoma Sights & Departure"
     desc: "Time for a nearby southwestern Oklahoma attraction before hotel or airport drop-off."
 
 faqs:

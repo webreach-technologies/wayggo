@@ -20,7 +20,7 @@ cardHighlights:
   - "Hiking Opportunities"
   - "Educational Experiences"
   - "Photography Subjects"
-  - "Western NC Connection"
+  - "Western North Carolina Connection"
 included:
   - "Minibus/van for the day"
   - "Licensed driver"
@@ -47,7 +47,7 @@ tourHighlights:
   - "Hiking Opportunities"
   - "Educational Experiences"
   - "Photography Subjects"
-  - "Western NC Connection"
+  - "Western North Carolina Connection"
 
 thingsToDo:
   - title: "Explore the Rock Formations"
@@ -71,7 +71,7 @@ itinerary:
     title: "Hiking & Photography"
     desc: "Time on the trails and photographing the mountain views."
   - day: "Afternoon"
-    title: "Western NC Sights & Departure"
+    title: "Western North Carolina Sights & Departure"
     desc: "Time for a nearby western North Carolina attraction before hotel or airport drop-off."
 
 faqs:
