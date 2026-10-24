@@ -15,9 +15,11 @@ interface Props {
   features?: Feature[];
   /** Use the home page's tighter vertical padding (py-14) instead of py-20. */
   compact?: boolean;
+  /** Full container width with badge, heading, and text left-aligned; badge gets a navy bar so it shows on the yellow background. */
+  alignLeft?: boolean;
 }
 
-const { badge, heading, text, features = [], compact = false } = Astro.props;
+const { badge, heading, text, features = [], compact = false, alignLeft = false } = Astro.props;
 
 const paragraphs = text ? text.split("\n") : [];
 ---
@@ -25,8 +27,10 @@ const paragraphs = text ? text.split("\n") : [];
 <section class={compact ? "py-14" : "py-20"} style="background-color: #FDEA01;">
   <div class="container">
     {(heading || text) && (
-      <div class:list={["max-w-3xl mx-auto text-center", { "mb-10": features.length > 0 }]}>
-        {badge && <span class="section-label mb-4">{badge}</span>}
+      <div class:list={[alignLeft ? "text-left" : "max-w-3xl mx-auto text-center", { "mb-10": features.length > 0 }]}>
+        {badge && (
+          <span class="section-label mb-4" style={alignLeft ? "border-left-color: #1A2744;" : undefined}>{badge}</span>
+        )}
         {heading && (
           <h2 class="text-3xl lg:text-4xl font-black mb-4" style="color: #1A2744;">{heading}</h2>
         )}

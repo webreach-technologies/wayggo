@@ -7,6 +7,12 @@ import ServiceCategoryGrid from "../../components/sections/ServiceCategoryGrid.a
 import FleetOverview from "../../components/sections/FleetOverview.astro";
 import HowItWorks from "../../components/sections/HowItWorks.astro";
 import PartnerCTA from "../../components/sections/PartnerCTA.astro";
+import imgSightseeing from "../../assets/services/Sightseeing & City Tours.png";
+import imgEducational from "../../assets/services/Educational & Student Tours.png";
+import imgReligious from "../../assets/services/Religious & Pilgrimage Groups.png";
+import imgCorporate from "../../assets/services/Corporate & Convention Travel.png";
+import imgSports from "../../assets/services/Sports Teams & Fan Group Travel.png";
+import imgWeddings from "../../assets/services/Wedding & Special Events.png";
 
 const categories = [
   {
@@ -14,6 +20,7 @@ const categories = [
     tagline: "See More of North America. Coordinate the Journey With Confidence.",
     desc: "Move groups comfortably between landmarks, attractions, hotels, and planned stops while keeping the itinerary organized from one destination to the next.",
     href: "/services/sightseeing",
+    image: imgSightseeing,
     cities: ["New York", "Los Angeles", "Chicago", "Las Vegas", "San Francisco", "Miami"],
     color: "#1A2744",
     accent: "#FDEA01",
@@ -23,6 +30,7 @@ const categories = [
     tagline: "Transportation Planned Around the Learning Journey",
     desc: "Support student groups, teachers, and chaperones with organized transportation for educational visits, campus tours, museums, and multi-stop itineraries.",
     href: "/services/educational",
+    image: imgEducational,
     cities: ["Washington D.C.", "Boston", "Cambridge", "San Francisco", "Chicago", "Toronto"],
     color: "#243460",
     accent: "#FDEA01",
@@ -32,6 +40,7 @@ const categories = [
     tagline: "Transportation for Journeys That Matter",
     desc: "Help faith-based groups travel together between places of worship, sacred destinations, accommodations, and planned activities with transportation handled thoughtfully and respectfully.",
     href: "/services/religious",
+    image: imgReligious,
     cities: ["Salt Lake City", "Washington D.C.", "Notre Dame", "Niagara Falls", "Philadelphia", "Montreal"],
     color: "#0D1B3E",
     accent: "#FDEA01",
@@ -41,6 +50,7 @@ const categories = [
     tagline: "Transportation That Keeps Business Moving",
     desc: "Keep meetings, venues, hotels, airports, and group movements connected with transportation planned around the business itinerary.",
     href: "/services/corporate",
+    image: imgCorporate,
     cities: ["Las Vegas", "Chicago", "New York", "San Francisco", "Dallas", "Orlando"],
     color: "#1A2744",
     accent: "#FDEA01",
@@ -50,6 +60,7 @@ const categories = [
     tagline: "Transportation That Keeps Game Day Moving",
     desc: "Keep teams, supporters, and event groups moving between hotels, venues, stadiums, and scheduled activities.",
     href: "/services/sports",
+    image: imgSports,
     cities: ["New York", "Chicago", "Los Angeles", "Dallas", "Boston", "Toronto"],
     color: "#243460",
     accent: "#FDEA01",
@@ -59,6 +70,7 @@ const categories = [
     tagline: "Transportation That Lets the Event Take Center Stage",
     desc: "Coordinate guest transportation between hotels, ceremony locations, receptions, and other venues with a plan built around the event schedule.",
     href: "/services/weddings",
+    image: imgWeddings,
     cities: ["New York", "Las Vegas", "Miami", "Los Angeles", "Chicago", "Niagara Falls"],
     color: "#0D1B3E",
     accent: "#FDEA01",
@@ -74,10 +86,21 @@ const categories = [
 
   <!-- Hero -->
   <PageHero
+    size="sm"
     badge="Our Services"
     heading={'Group Transportation Built<br /><span style="color: #FDEA01;">Around Your Journey</span>'}
-    subheading="Every group travels differently. A corporate delegation may need coordinated movement between hotels, meeting venues, and airports. A sightseeing group may move through several destinations over the course of a tour. A wedding, sports group, student trip, or religious journey can bring its own schedule and transportation requirements."
+    subheading="Every group travels differently."
   />
+
+  <section class="py-20" style="background-color: white;">
+    <div class="container">
+      <span class="section-label mb-4 inline-flex">Every Journey Is Different</span>
+      <h2 class="text-3xl lg:text-4xl font-black mb-6" style="color: #1A2744;">Transportation Shaped by the Trip</h2>
+      <div class="space-y-5 text-gray-600 text-lg" style="line-height: 1.8;">
+        <p>A corporate delegation may need coordinated movement between hotels, meeting venues, and airports. A sightseeing group may move through several destinations over the course of a tour. A wedding, sports group, student trip, or religious journey can bring its own schedule and transportation requirements.</p>
+      </div>
+    </div>
+  </section>
 
   <ClosingStatement
     heading={false}

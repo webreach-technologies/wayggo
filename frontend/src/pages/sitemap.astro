@@ -1,0 +1,221 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHero from "../components/sections/PageHero.astro";
+import PartnerCTA from "../components/sections/PartnerCTA.astro";
+import { ChevronDown } from "@lucide/astro";
+import { countries, stateName } from "../lib/tourBusBuckets";
+import { withBase } from "../lib/url";
+
+const mainGroups = [
+  {
+    label: "Company",
+    links: [
+      { href: "/", label: "Home" },
+      { href: "/about", label: "About Us" },
+      { href: "/network", label: "Our Network" },
+      { href: "/fleet", label: "Fleet" },
+      { href: "/contact", label: "Contact" },
+    ],
+  },
+  {
+    label: "Services",
+    links: [
+      { href: "/services", label: "Services Overview" },
+      { href: "/services/sightseeing", label: "Sightseeing & City Tours" },
+      { href: "/services/educational", label: "Educational & Student Tours" },
+      { href: "/services/religious", label: "Religious & Pilgrimage Groups" },
+      { href: "/services/corporate", label: "Corporate & Convention Travel" },
+      { href: "/services/sports", label: "Sports Teams & Fan Group Travel" },
+      { href: "/services/weddings", label: "Wedding & Special Events" },
+    ],
+  },
+  {
+    label: "Tour Bus",
+    links: [
+      { href: "/tour-bus", label: "All Tour Buses" },
+      ...countries.map((c) => ({ href: `/tour-bus/${c.slug}`, label: `${c.label} Tour Buses` })),
+    ],
+  },
+  {
+    label: "Partners & Legal",
+    links: [
+      { href: "/portal", label: "Partner Portal" },
+      { href: "/privacy-policy", label: "Privacy Policy" },
+      { href: "/terms-of-service", label: "Terms of Service" },
+      { href: "/cookie-policy", label: "Cookie Policy" },
+    ],
+  },
+];
+
+// Tour bus pages grouped country → state/province, keeping only states that have tours.
+const entries = await getCollection("tourBus");
+const tourGroups = countries
+  .map((country) => {
+    const states = country.states
+      .map((code) => ({
+        code,
+        name: stateName(code),
+        href: `/tour-bus/${country.slug}/${code.toLowerCase()}`,
+        tours: entries
+          .filter((e) => e.data.country === country.code && e.data.state === code)
+          .map((e) => ({ href: `/tour-bus/${e.id}`, label: e.data.tagline }))
+          .sort((a, b) => a.label.localeCompare(b.label)),
+      }))
+      .filter((s) => s.tours.length > 0)
+      .sort((a, b) => a.name.localeCompare(b.name));
+    const total = states.reduce((sum, s) => sum + s.tours.length, 0);
+    return { ...country, states, total };
+  })
+  .filter((c) => c.total > 0);
+---
+
+<BaseLayout
+  title="Sitemap — WAYGGO Charters"
+  description="Browse every page on the WAYGGO Charters website: company pages, group transportation services, and tour bus destinations across the United States and Canada."
+  breadcrumbs={[{ name: "Sitemap", path: "/sitemap" }]}
+>
+  <PageHero
+    size="sm"
+    badge="Sitemap"
+    heading={'Find Your Way<br /><span style="color: #FDEA01;">Around WAYGGO</span>'}
+    subheading="Every page on the site in one place — from our services and fleet to tour bus destinations across the United States and Canada."
+  />
+
+  <!-- Main pages -->
+  <section class="py-16" style="background-color: white;">
+    <div class="container">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+        {mainGroups.map((group) => (
+          <div>
+            <span class="section-label mb-5 inline-flex">{group.label}</span>
+            <ul class="space-y-2.5">
+              {group.links.map((link) => (
+                <li>
+                  <a href={withBase(link.href)} class="sitemap-link text-gray-600">{link.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Tour bus destinations -->
+  <section class="py-16" style="background-color: #F9F7F2;">
+    <div class="container">
+      <span class="section-label mb-4 inline-flex">Tour Bus Destinations</span>
+      <h2 class="text-3xl lg:text-4xl font-black mb-10" style="color: #1A2744;">Browse Tour Buses by Location</h2>
+
+      {tourGroups.map((country) => (
+        <div class="mb-14 last:mb-0">
+          <div class="flex items-baseline gap-3 mb-4">
+            <h3 class="text-2xl font-black" style="color: #1A2744;">
+              <a href={withBase(`/tour-bus/${country.slug}`)} class="hover:underline">{country.label}</a>
+            </h3>
+            <span class="text-sm text-gray-500">{country.total} tour buses</span>
+          </div>
+
+          <!-- Jump bar -->
+          <div class="flex flex-wrap gap-2 mb-8">
+            {country.states.map((s) => (
+              <a href={`#${country.slug}-${s.code.toLowerCase()}`} class="sitemap-chip">{s.code}</a>
+            ))}
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
+            {country.states.map((s) => (
+              <details id={`${country.slug}-${s.code.toLowerCase()}`} class="sitemap-state bg-white rounded-2xl border border-gray-100" data-sitemap-state>
+                <summary class="flex items-center justify-between gap-3 px-5 py-4 cursor-pointer">
+                  <span class="font-black" style="color: #1A2744;">
+                    {s.name} <span class="font-normal text-sm text-gray-400">({s.tours.length})</span>
+                  </span>
+                  <ChevronDown size={18} class="sitemap-chevron shrink-0 text-gray-400" />
+                </summary>
+                <div class="px-5 pb-5">
+                  <a href={withBase(s.href)} class="inline-block text-xs font-bold uppercase tracking-widest mb-3" style="color: #1A2744;">
+                    All {s.name} tour buses →
+                  </a>
+                  <ul class="space-y-1.5">
+                    {s.tours.map((t) => (
+                      <li>
+                        <a href={withBase(t.href)} class="sitemap-link text-sm text-gray-500">{t.label}</a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </details>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <PartnerCTA />
+</BaseLayout>
+
+<style>
+  .sitemap-link {
+    transition: color 0.2s;
+  }
+  .sitemap-link:hover {
+    color: #1A2744;
+    text-decoration: underline;
+    text-decoration-color: #FDEA01;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+  .sitemap-chip {
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: #1A2744;
+    background-color: white;
+    border: 2px solid #E5E7EB;
+    transition: all 0.2s;
+  }
+  .sitemap-chip:hover {
+    background-color: #FDEA01;
+    border-color: #FDEA01;
+  }
+  .sitemap-state summary {
+    list-style: none;
+  }
+  .sitemap-state summary::-webkit-details-marker {
+    display: none;
+  }
+  .sitemap-state :global(.sitemap-chevron) {
+    transition: transform 0.2s;
+  }
+  .sitemap-state[open] :global(.sitemap-chevron) {
+    transform: rotate(180deg);
+  }
+  .sitemap-state {
+    scroll-margin-top: 6rem;
+  }
+</style>
+
+<script>
+  // State groups are collapsible accordions on mobile; on desktop open them all
+  // so the full list is visible. Jump-bar links open their target group.
+  function openFromHash() {
+    const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+    if (target instanceof HTMLDetailsElement) target.open = true;
+  }
+
+  function initSitemap() {
+    const groups = document.querySelectorAll<HTMLDetailsElement>("[data-sitemap-state]");
+    if (!groups.length) return;
+    if (window.matchMedia("(min-width: 1024px)").matches) {
+      groups.forEach((d) => (d.open = true));
+    }
+    openFromHash();
+  }
+
+  document.addEventListener("astro:page-load", initSitemap);
+  window.addEventListener("hashchange", openFromHash);
+</script>

@@ -6,13 +6,15 @@ interface Props {
   subheading?: string;
   /** White text for navy backgrounds. */
   dark?: boolean;
+  /** Extra-wide measure for a long single-paragraph subheading. */
+  wide?: boolean;
 }
 
-const { badge, heading, subheading, dark = false } = Astro.props;
+const { badge, heading, subheading, dark = false, wide = false } = Astro.props;
 
 // Separate paragraphs with "\n"; multi-paragraph copy gets a wider measure.
 const paragraphs = subheading ? subheading.split("\n") : [];
-const widthClass = paragraphs.length > 1 ? "max-w-3xl" : "max-w-xl";
+const widthClass = wide ? "max-w-5xl" : paragraphs.length > 1 ? "max-w-3xl" : "max-w-xl";
 ---
 
 <div class="text-center mb-12">
