@@ -15,14 +15,14 @@
     "deploy-baseline": "node scripts/deploy-prep.mjs baseline"
   },
   "dependencies": {
-    "@astrojs/react": "^7.0.1",
+    "@astrojs/react": "^7.1.0",
     "@astrojs/sitemap": "^3.7.4",
     "@lucide/astro": "^1.53.0",
     "@tailwindcss/vite": "^4.3.3",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vis.gl/react-google-maps": "^1.10.1",
-    "astro": "^7.3.8",
+    "astro": "^7.4.0",
     "lucide-react": "^1.53.0",
     "react": "^19.3.0",
     "react-datepicker": "^9.1.0",
