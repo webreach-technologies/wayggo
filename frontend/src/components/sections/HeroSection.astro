@@ -129,7 +129,7 @@ const cyclingWords = [
   }
 </style>
 
-<script define:vars={{ cyclingWords }}>
+<script define:vars={{ cyclingWords }} data-astro-rerun>
   /* ── Word cycler ── */
   const el = document.getElementById("heroWord");
   if (el) {
@@ -155,7 +155,8 @@ const cyclingWords = [
       }, DUR);
     }
     const cycleTimer = setInterval(cycle, 6000);
-    // ClientRouter re-runs this inline script on each visit; clear the old timer when leaving
+    // data-astro-rerun makes ClientRouter re-run this inline script on each visit
+    // (it otherwise skips inline scripts it has already run); clear the old timer when leaving
     document.addEventListener("astro:before-swap", () => clearInterval(cycleTimer), { once: true });
   }
 </script>

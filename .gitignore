@@ -22,8 +22,14 @@ pnpm-debug.log*
 .env
 .env.production
 
+# form handler settings with the SendGrid API key (see frontend/server/form-config.example.php)
+form-config.php
+
 # macOS-specific files
 .DS_Store
 
 # jetbrains setting folder
 .idea/
+
+# local email previews (not part of the site)
+email-preview/

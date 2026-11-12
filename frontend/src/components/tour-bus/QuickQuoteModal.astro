@@ -2,10 +2,9 @@
 // Lightweight quick-request modal, opened from any element on the page that
 // carries `data-qqm-open` (the hero's "Submit Itinerary" CTA). Kept as a
 // native <dialog> instead of a React island since the form has no branching
-// state — just a handful of fields and a fake client-side "submitted" swap,
-// same pattern as TourBusBookingForm's success screen but without the
-// multi-step wizard.
-import { X, Send, Check } from "@lucide/astro";
+// state — just a handful of fields. The script below sends it through
+// src/lib/submitForm.ts, which emails it and moves to the thank-you page.
+import { X, Send } from "@lucide/astro";
 
 interface Props {
   tourBusLabel: string;
@@ -14,7 +13,7 @@ interface Props {
 const { tourBusLabel } = Astro.props;
 ---
 
-<dialog id="quick-quote-modal" class="qqm-dialog" aria-labelledby="qqm-title">
+<dialog id="quick-quote-modal" class="qqm-dialog" aria-labelledby="qqm-title" data-tour-bus={tourBusLabel}>
   <div class="qqm-panel">
     <button type="button" class="qqm-close" data-qqm-close aria-label="Close">
       <X size={20} stroke-width={2} />
@@ -25,43 +24,41 @@ const { tourBusLabel } = Astro.props;
       <h3 id="qqm-title" class="qqm-title">Request the {tourBusLabel} Tour Bus</h3>
       <p class="qqm-sub">Share your details and our operations team will follow up with a proposal within 24 hours.</p>
 
-      <form class="qqm-form" data-qqm-form novalidate>
-        <div class="qqm-field">
+      <form class="qqm-form" data-qqm-form method="post" enctype="multipart/form-data" novalidate>
+        <div class="qqm-hp" aria-hidden="true">
+          <label for="qqm-website">Website</label>
+          <input id="qqm-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+        <div class="qqm-field" data-field="name">
           <label for="qqm-name">Full Name *</label>
           <input id="qqm-name" name="name" type="text" required placeholder="Jane Smith" />
+          <p class="qqm-field-error" data-field-error hidden></p>
         </div>
-        <div class="qqm-field">
+        <div class="qqm-field" data-field="email">
           <label for="qqm-email">Email Address *</label>
           <input id="qqm-email" name="email" type="email" required placeholder="you@example.com" />
+          <p class="qqm-field-error" data-field-error hidden></p>
         </div>
-        <div class="qqm-field">
+        <div class="qqm-field" data-field="phone">
           <label for="qqm-phone">Phone Number *</label>
           <input id="qqm-phone" name="phone" type="tel" required placeholder="+1 416 555 0123" />
+          <p class="qqm-field-error" data-field-error hidden></p>
         </div>
         <div class="qqm-field">
           <label for="qqm-info">Additional Info / Itinerary</label>
           <textarea id="qqm-info" name="info" rows="3" placeholder="Travel dates, group size, stops you'd like to hit..."></textarea>
         </div>
-        <div class="qqm-field">
+        <div class="qqm-field" data-field="attachment">
           <label for="qqm-attachment">Itinerary Attachment</label>
           <input id="qqm-attachment" name="attachment" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" />
+          <p class="qqm-field-error" data-field-error hidden></p>
         </div>
+        <p class="qqm-error" data-qqm-error role="alert" hidden></p>
         <button type="submit" class="btn-primary qqm-submit">
-          Submit Request
+          <span data-qqm-submit-label>Submit Request</span>
           <Send size={16} stroke-width={2} />
         </button>
       </form>
-    </div>
-
-    <div class="qqm-body qqm-success" data-qqm-success-view hidden>
-      <div class="qqm-success-icon">
-        <Check size={28} color="#1A2744" stroke-width={3} />
-      </div>
-      <h3 class="qqm-title">Request Received!</h3>
-      <p class="qqm-sub" data-qqm-success-msg>
-        Thanks — we've received your request and will follow up within 24 hours.
-      </p>
-      <button type="button" class="btn-secondary qqm-submit" data-qqm-close>Done</button>
     </div>
   </div>
 </dialog>
@@ -170,34 +167,40 @@ const { tourBusLabel } = Astro.props;
     box-shadow: 0 0 0 3px rgba(26, 39, 68, 0.08);
   }
 
-  .qqm-field input:invalid.qqm-touched,
-  .qqm-field textarea:invalid.qqm-touched {
-    border-color: #EF4444;
+  .qqm-field-error {
+    color: #EF4444;
+    font-size: 0.75rem;
+    margin-top: 0.25rem;
   }
+
+  .qqm-field-error[hidden] { display: none; }
 
   .qqm-submit {
     width: 100%;
     margin-top: 0.25rem;
   }
 
-  .qqm-success {
-    text-align: center;
+  .qqm-submit:disabled {
+    opacity: 0.7;
+    cursor: wait;
+    transform: none;
   }
 
-  .qqm-success-icon {
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    background: rgba(253, 234, 1, 0.2);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 1.25rem;
+  .qqm-error {
+    color: #B91C1C;
+    font-size: 0.875rem;
+    font-weight: 600;
   }
 
-  .qqm-success .qqm-title,
-  .qqm-success .qqm-sub {
-    padding-right: 0;
+  .qqm-error[hidden] { display: none; }
+
+  /* Spam trap — kept off-screen so people never see or fill it. */
+  .qqm-hp {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
   }
 
   @media (max-width: 480px) {
@@ -221,20 +224,38 @@ const { tourBusLabel } = Astro.props;
 </style>
 
 <script>
+  import { submitLead, MAX_UPLOAD_MB } from "../../lib/submitForm";
+  import { setupFieldValidation, required, validEmail, maxFileSize } from "../../lib/fieldValidation";
+
   function initQuickQuoteModal() {
     const dialog = document.getElementById("quick-quote-modal") as HTMLDialogElement | null;
-    if (!dialog) return;
+    // astro:page-load also fires on the first load, so guard against wiring
+    // the same dialog twice (which would send every request twice).
+    if (!dialog || dialog.dataset.qqmReady) return;
+    dialog.dataset.qqmReady = "1";
 
-    const formView = dialog.querySelector("[data-qqm-form-view]") as HTMLElement;
-    const successView = dialog.querySelector("[data-qqm-success-view]") as HTMLElement;
-    const successMsg = dialog.querySelector("[data-qqm-success-msg]") as HTMLElement;
     const form = dialog.querySelector("[data-qqm-form]") as HTMLFormElement;
+    const errorEl = dialog.querySelector("[data-qqm-error]") as HTMLElement;
+    const submitBtn = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+    const submitLabel = form.querySelector("[data-qqm-submit-label]") as HTMLElement;
+
+    const validation = setupFieldValidation(form, {
+      name: required("Full name is required"),
+      email: validEmail(),
+      phone: required("Phone number is required"),
+      attachment: maxFileSize(MAX_UPLOAD_MB, `File must be ${MAX_UPLOAD_MB}MB or smaller`),
+    });
+
+    const setSending = (sending: boolean) => {
+      submitBtn.disabled = sending;
+      submitLabel.textContent = sending ? "Sending…" : "Submit Request";
+    };
 
     const resetToForm = () => {
-      formView.hidden = false;
-      successView.hidden = true;
+      if (submitBtn.disabled) return; // don't wipe a request that's still sending
       form.reset();
-      form.querySelectorAll(".qqm-touched").forEach((el) => el.classList.remove("qqm-touched"));
+      errorEl.hidden = true;
+      validation.clear();
     };
 
     document.querySelectorAll("[data-qqm-open]").forEach((trigger) => {
@@ -254,16 +275,35 @@ const { tourBusLabel } = Astro.props;
       if (e.target === dialog) dialog.close();
     });
 
-    form.addEventListener("submit", (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const inputs = Array.from(form.querySelectorAll("input, textarea")) as (HTMLInputElement | HTMLTextAreaElement)[];
-      inputs.forEach((el) => el.classList.add("qqm-touched"));
-      if (!form.checkValidity()) return;
+      if (submitBtn.disabled) return;
+      if (!validation.validateAll()) return;
 
-      const name = (form.querySelector("#qqm-name") as HTMLInputElement).value.trim();
-      successMsg.textContent = `Thanks, ${name} — we've received your request and will follow up within 24 hours.`;
-      formView.hidden = true;
-      successView.hidden = false;
+      const fd = new FormData(form);
+      const val = (key: string) => String(fd.get(key) ?? "").trim();
+      const fileInput = form.querySelector("#qqm-attachment") as HTMLInputElement;
+      const files = fileInput.files ? Array.from(fileInput.files) : [];
+
+      errorEl.hidden = true;
+      setSending(true);
+      const error = await submitLead(
+        "quick-quote",
+        {
+          tourBus: dialog.dataset.tourBus ?? "",
+          name: val("name"),
+          email: val("email"),
+          phone: val("phone"),
+          info: val("info"),
+        },
+        files,
+        val("website"),
+      );
+      if (error) {
+        errorEl.textContent = error;
+        errorEl.hidden = false;
+        setSending(false);
+      }
     });
   }
 

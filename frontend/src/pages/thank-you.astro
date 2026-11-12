@@ -1,0 +1,123 @@
+---
+// Where every site form lands after a successful submit (see src/lib/submitForm.ts).
+// noindex + left out of the sitemap, so only real form submissions reach it.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHero from "../components/sections/PageHero.astro";
+import { Mail, Phone, MessageSquare } from "@lucide/astro";
+import { withBase } from "../lib/url";
+
+const contacts = [
+  { icon: Phone, label: "Call us", value: "(347) 506-1230", href: "tel:+13475061230" },
+  { icon: MessageSquare, label: "WhatsApp", value: "Quick Chat", href: "https://wa.me/13475061230" },
+  { icon: Mail, label: "Email", value: "info@wayggocharters.com", href: "mailto:info@wayggocharters.com" },
+];
+---
+
+<BaseLayout
+  title="Thank You — WAYGGO Charters"
+  description="Thanks for your request. The WAYGGO Charters operations team will get back to you within 24 hours."
+  noindex
+>
+  <PageHero
+    badge="Request Received"
+    heading={'Thank <span style="color: #FDEA01;">You</span>'}
+    subheading="We've received your request. Our operations team will get back to you within 24 hours, and a confirmation email is on its way to your inbox."
+    size="md"
+    align="center"
+  />
+
+  <section class="py-16" style="background-color: #F9F7F2;">
+    <div class="container">
+      <div class="max-w-2xl mx-auto text-center">
+        <p class="text-sm text-gray-500 mb-8" data-ty-redirect data-home={withBase("/")}>
+          Taking you back to the home page in <strong style="color: #1A2744;" data-ty-seconds>10</strong> seconds…
+          <a href={withBase("/")} class="font-bold underline" style="color: #1A2744;">Go now</a>
+        </p>
+
+        <div class="ty-ref bg-white rounded-2xl p-6 mb-10 border border-gray-100" data-ty-ref hidden>
+          <p class="text-sm text-gray-500 mb-1">Your reference number</p>
+          <p class="text-2xl font-black tracking-wider" style="color: #1A2744;" data-ty-ref-value></p>
+        </div>
+
+        <h2 class="text-2xl font-black mb-3" style="color: #1A2744;">Need to add something?</h2>
+        <p class="text-gray-500 mb-8">
+          Reply to your confirmation email, or reach the team directly.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
+          {contacts.map((c) => (
+            <a
+              href={c.href}
+              class="bg-white rounded-2xl p-5 border border-gray-100 flex flex-col items-center gap-2 transition-shadow hover:shadow-md"
+              {...(c.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}
+            >
+              <span class="w-10 h-10 rounded-full flex items-center justify-center" style="background: rgba(253,234,1,0.25);">
+                <c.icon size={18} color="#1A2744" stroke-width={2} />
+              </span>
+              <span class="text-xs font-bold uppercase tracking-widest text-gray-400">{c.label}</span>
+              <span class="text-sm font-bold wrap-break-word" style="color: #1A2744;">{c.value}</span>
+            </a>
+          ))}
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-3">
+          <a href={withBase("/")} class="btn-primary">Back to Home</a>
+          <a href={withBase("/tour-bus")} class="btn-secondary">Explore Tour Buses</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Shows the reference number and records the GA4 conversion — only right
+       after a real submit (submitForm.ts sets the flag), so refreshes and
+       direct visits don't count as leads. -->
+  <!-- Sends the visitor to the home page after 10 seconds. replace() keeps the
+       thank-you page out of the back-button history. Cancelled if they click
+       a link first, so the timer can't fire on another page. -->
+  <script is:inline>
+    (function () {
+      var box = document.querySelector("[data-ty-redirect]");
+      if (!box) return;
+      var counter = box.querySelector("[data-ty-seconds]");
+      var seconds = 10;
+      var timer = setInterval(function () {
+        seconds -= 1;
+        if (counter) counter.textContent = String(Math.max(seconds, 0));
+        if (seconds <= 0) {
+          clearInterval(timer);
+          window.location.replace(box.getAttribute("data-home") || "/");
+        }
+      }, 1000);
+      document.addEventListener("astro:before-preparation", function () {
+        clearInterval(timer);
+      }, { once: true });
+    })();
+  </script>
+
+  <script is:inline>
+    (function () {
+      var lead = null;
+      try {
+        lead = JSON.parse(sessionStorage.getItem("wayggo:lead") || "null");
+        sessionStorage.removeItem("wayggo:lead");
+      } catch (e) {}
+      if (!lead) return;
+
+      if (lead.ref) {
+        var box = document.querySelector("[data-ty-ref]");
+        var value = document.querySelector("[data-ty-ref-value]");
+        if (box && value) {
+          value.textContent = lead.ref;
+          box.hidden = false;
+        }
+      }
+      if (typeof gtag === "function") {
+        gtag("event", "generate_lead", { form_type: lead.form || "unknown" });
+      }
+    })();
+  </script>
+</BaseLayout>
+
+<style>
+  .ty-ref[hidden] { display: none; }
+</style>

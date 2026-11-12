@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Check, Send } from "lucide-react";
+import { Send } from "lucide-react";
+import { submitLead, HONEYPOT_FIELD } from "../../lib/submitForm";
 
 type FormData = {
   name: string;
@@ -50,6 +51,11 @@ const errorStyle: React.CSSProperties = {
   fontSize: "0.75rem",
   marginTop: "0.25rem",
 
+};
+
+// Spam trap — kept off-screen so people never see or fill it.
+const honeypotStyle: React.CSSProperties = {
+  position: "absolute", left: -10000, width: 1, height: 1, overflow: "hidden",
 };
 
 function Field({
@@ -118,7 +124,8 @@ function Textarea({
 export default function QuoteForm() {
   const [data, setData] = useState<FormData>(blank);
   const [errors, setErrors] = useState<Partial<FormData>>({});
-  const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState("");
 
   const update = (field: keyof FormData, value: string) => {
     setData((prev) => ({ ...prev, [field]: value }));
@@ -130,46 +137,31 @@ export default function QuoteForm() {
     if (!data.name.trim()) e.name = "Your name is required";
     if (!data.email.trim() || !/\S+@\S+\.\S+/.test(data.email))
       e.email = "Valid email is required";
+    if (!data.phone.trim()) e.phone = "Phone number is required";
     if (!data.message.trim()) e.message = "Please tell us about your request";
     setErrors(e);
     return Object.keys(e).length === 0;
   };
 
-  const submit = (ev: React.FormEvent) => {
+  const submit = async (ev: React.FormEvent<HTMLFormElement>) => {
     ev.preventDefault();
-    if (validate()) setSubmitted(true);
+    if (sending || !validate()) return;
+    const honeypot = String(new window.FormData(ev.currentTarget).get(HONEYPOT_FIELD) ?? "");
+    setSendError("");
+    setSending(true);
+    const error = await submitLead("contact", { ...data }, [], honeypot);
+    if (error) {
+      setSendError(error);
+      setSending(false);
+    }
   };
 
-  if (submitted) {
-    return (
-      <div style={{ textAlign: "center", padding: "3rem 1.5rem" }}>
-        <div
-          style={{
-            width: 80, height: 80, borderRadius: "50%",
-            background: "rgba(253,234,1,0.15)",
-            display: "flex", alignItems: "center", justifyContent: "center",
-            margin: "0 auto 1.5rem",
-            position: "relative",
-          }}
-        >
-          <div style={{ width: 40, height: 40, borderRadius: "50%", background: "#FDEA01", opacity: 0.2, position: "absolute" }} />
-          <Check size={40} color="#FDEA01" strokeWidth={3} style={{ position: "relative" }} />
-        </div>
-        <h3 style={{ color: "#1A2744", fontSize: "1.5rem", fontWeight: 900, marginBottom: "0.75rem" }}>
-          Message Sent!
-        </h3>
-        <p style={{ color: "#6B7280", marginBottom: "0.5rem" }}>
-          Thank you, <strong>{data.name}</strong>.
-        </p>
-        <p style={{ color: "#9CA3AF", fontSize: "0.875rem" }}>
-          Our operations team will respond within <strong>24 hours</strong> to <strong>{data.email}</strong>.
-        </p>
-      </div>
-    );
-  }
-
   return (
-    <form onSubmit={submit}>
+    <form onSubmit={submit} method="post" noValidate>
+      <div style={honeypotStyle} aria-hidden="true">
+        <label htmlFor="qf-website">Website</label>
+        <input id="qf-website" type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" />
+      </div>
       <p style={{ color: "#6B7280", fontSize: "0.9375rem", marginBottom: "1.25rem" }}>
         Use the form to send us the basic information about your group and journey.
       </p>
@@ -183,7 +175,7 @@ export default function QuoteForm() {
           </Field>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
-          <Field label="Phone / WhatsApp" hint="Include a phone number or WhatsApp contact if you'd like the team to reach you that way.">
+          <Field label="Phone / WhatsApp *" hint="Include a phone number or WhatsApp contact so the team can reach you." error={errors.phone}>
             <Input value={data.phone} onChange={(v) => update("phone", v)} type="tel" placeholder="+44 20 7946 0123" />
           </Field>
           <Field label="Agency / Company Name" hint="Tell us which organization you're representing.">
@@ -201,14 +193,21 @@ export default function QuoteForm() {
       </div>
 
       <div style={{ marginTop: "2rem", paddingTop: "1.5rem", borderTop: "1px solid #F3F4F6" }}>
+        {sendError && (
+          <p role="alert" style={{ color: "#B91C1C", fontSize: "0.875rem", fontWeight: 600, marginBottom: "1rem" }}>
+            {sendError}
+          </p>
+        )}
         <button
           type="submit"
+          disabled={sending}
           style={{
             display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
             width: "100%",
             padding: "0.8rem 1.75rem", borderRadius: 99,
             border: "none", background: "#1A2744",
-            color: "white", fontSize: "0.9375rem", fontWeight: 700, cursor: "pointer",
+            color: "white", fontSize: "0.9375rem", fontWeight: 700,
+            cursor: sending ? "wait" : "pointer", opacity: sending ? 0.7 : 1,
             transition: "transform 0.15s, box-shadow 0.15s",
           }}
           onMouseEnter={(e) => {
@@ -222,7 +221,7 @@ export default function QuoteForm() {
             btn.style.boxShadow = "none";
           }}
         >
-          Send Transportation Request
+          {sending ? "Sending…" : "Send Transportation Request"}
           <Send size={16} strokeWidth={2} fill="currentColor" />
         </button>
       </div>

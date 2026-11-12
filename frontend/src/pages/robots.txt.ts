@@ -7,6 +7,7 @@ export const GET: APIRoute = ({ site }) => {
         "User-agent: *",
         "Allow: /",
         "Disallow: /portal/",
+        "Disallow: /api/",
         "",
         `Sitemap: ${new URL("sitemap-index.xml", site ?? "https://wayggocharters.com").href}`,
         "",

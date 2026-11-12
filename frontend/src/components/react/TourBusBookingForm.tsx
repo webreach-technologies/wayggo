@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useState } from "react";
+import { forwardRef, useEffect, useRef, useState } from "react";
 import DatePicker from "react-datepicker";
 import { Upload, FileText, X, Lock, Calendar, Check, ChevronLeft, ChevronRight, Send } from "lucide-react";
 import type { ImageMetadata } from "astro";
@@ -6,6 +6,8 @@ import chartershuttleImg from "../../assets/fleet/chartershuttle.png";
 import minibusImg from "../../assets/fleet/minibus.png";
 import fullsizebusImg from "../../assets/fleet/fullsizebus.png";
 import motorcoachImg from "../../assets/fleet/motorcoach.png";
+import { submitLead, formatDateTime, totalBytes, HONEYPOT_FIELD, MAX_UPLOAD_MB } from "../../lib/submitForm";
+import { attachAddressAutocomplete, type AddressDetails } from "../../lib/addressAutocomplete";
 
 type BookingType = "Instant Booking" | "Request a Quote" | "";
 
@@ -116,14 +118,16 @@ function Field({
 }
 
 function Input({
-  value, onChange, type = "text", placeholder, min,
+  value, onChange, type = "text", placeholder, min, inputRef,
 }: {
   value: string; onChange: (v: string) => void;
   type?: string; placeholder?: string; min?: string;
+  inputRef?: React.Ref<HTMLInputElement>;
 }) {
   const [focused, setFocused] = useState(false);
   return (
     <input
+      ref={inputRef}
       type={type}
       value={value}
       onChange={(e) => onChange(e.target.value)}
@@ -174,7 +178,14 @@ function FileUpload({
 
   const addFiles = (incoming: FileList | null) => {
     if (!incoming) return;
-    const accepted = Array.from(incoming).filter((f) => f.size <= MAX_ATTACHMENT_MB * 1024 * 1024);
+    // Each file up to MAX_ATTACHMENT_MB, and all files together up to MAX_UPLOAD_MB.
+    let total = totalBytes(files);
+    const accepted = Array.from(incoming).filter((f) => {
+      if (f.size > MAX_ATTACHMENT_MB * 1024 * 1024) return false;
+      if (total + f.size > MAX_UPLOAD_MB * 1024 * 1024) return false;
+      total += f.size;
+      return true;
+    });
     onChange([...files, ...accepted]);
   };
 
@@ -207,7 +218,7 @@ function FileUpload({
           Click to upload or drag &amp; drop
         </span>
         <span style={{ fontSize: "0.75rem", color: "#9CA3AF" }}>
-          PDF, DOC, or image — up to {MAX_ATTACHMENT_MB}MB per file
+          PDF, DOC, or image — up to {MAX_ATTACHMENT_MB}MB per file, {MAX_UPLOAD_MB}MB total
         </span>
         <input
           id={inputId}
@@ -538,7 +549,25 @@ export default function TourBusBookingForm({
   const [step, setStep] = useState(1);
   const [data, setData] = useState<FormData>({ groupTourBus: resolveTourBusLabel(tourBusLabel), ...blank });
   const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>({});
-  const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState("");
+  const honeypotRef = useRef<HTMLInputElement>(null);
+  // Google address suggestions on the pickup field (step 1). The picked
+  // city / state / country go with the lead; typing by hand clears them.
+  const pickupInputRef = useRef<HTMLInputElement>(null);
+  const [pickupArea, setPickupArea] = useState<AddressDetails | null>(null);
+
+  useEffect(() => {
+    if (step !== 1 || !pickupInputRef.current) return;
+    return attachAddressAutocomplete(pickupInputRef.current, {
+      onSelect: (details) => {
+        setPickupArea(details);
+        setData((prev) => ({ ...prev, pickupAddress: details.address }));
+        setErrors((prev) => ({ ...prev, pickupAddress: "" }));
+      },
+      onClear: () => setPickupArea(null),
+    });
+  }, [step]);
 
   const totalSteps = 3;
   const stepLabels = ["Trip Basics", "Customer Details", "Bus Details"];
@@ -581,49 +610,40 @@ export default function TourBusBookingForm({
 
   const next = () => { if (validate(step)) setStep((s) => Math.min(s + 1, totalSteps)); };
   const back = () => setStep((s) => Math.max(s - 1, 1));
-  const submit = () => { if (validate(step)) setSubmitted(true); };
-
-  if (submitted) {
-    return (
-      <div style={{ textAlign: "center", padding: "3rem 1.5rem" }}>
-        <div
-          style={{
-            width: 80, height: 80, borderRadius: "50%",
-            background: "rgba(253,234,1,0.15)",
-            display: "flex", alignItems: "center", justifyContent: "center",
-            margin: "0 auto 1.5rem",
-            position: "relative",
-          }}
-        >
-          <div style={{ width: 40, height: 40, borderRadius: "50%", background: "#FDEA01", opacity: 0.2, position: "absolute" }} />
-          <Check size={40} color="#FDEA01" strokeWidth={3} style={{ position: "relative" }} />
-        </div>
-        <h3 style={{ color: "#1A2744", fontSize: "1.5rem", fontWeight: 900, marginBottom: "0.75rem" }}>
-          Request Received!
-        </h3>
-        <p style={{ color: "#6B7280", marginBottom: "0.5rem" }}>
-          Thanks, <strong>{data.fullName}</strong> — we've received your <strong>{data.tripType}</strong> request for the <strong>{data.groupTourBus}</strong> tour bus.
-        </p>
-        <p style={{ color: "#6B7280", fontSize: "0.875rem", marginBottom: "0.35rem" }}>
-          Pickup at <strong>{data.pickupAddress}</strong> on <strong>{data.pickupDateTime?.toLocaleString()}</strong>.
-        </p>
-        <p style={{ color: "#6B7280", fontSize: "0.875rem", marginBottom: "0.35rem" }}>
-          Bus: <strong>{data.busCapacity}-passenger</strong> for <strong>{data.passengerCount}</strong> travelers · <strong>{data.bookingType}</strong>.
-        </p>
-        <p style={{ color: "#6B7280", fontSize: "0.875rem", marginBottom: "0.35rem" }}>
-          We'll reach <strong>{data.groupName}</strong> at <strong>{data.email}</strong> within 24 hours.
-        </p>
-        {data.attachments.length > 0 && (
-          <p style={{ color: "#6B7280", fontSize: "0.875rem" }}>
-            {data.attachments.length} document{data.attachments.length > 1 ? "s" : ""} attached.
-          </p>
-        )}
-        <div style={{ marginTop: "2rem", padding: "1rem", borderRadius: 12, background: "#F9F7F2", color: "#6B7280", fontSize: "0.875rem" }}>
-          Reference ID: <strong style={{ color: "#1A2744" }}>WG-{Date.now().toString(36).toUpperCase()}</strong>
-        </div>
-      </div>
+  // "Instant Booking" has no payment step yet, so every choice is sent as a
+  // quote request; the email flags the preference for the team.
+  const submit = async () => {
+    if (sending || !validate(step)) return;
+    const bus = busOptions.find((o) => o.capacity === data.busCapacity);
+    setSendError("");
+    setSending(true);
+    const error = await submitLead(
+      "tour-bus-booking",
+      {
+        tourBus: data.groupTourBus,
+        tripType: data.tripType,
+        pickupAddress: data.pickupAddress,
+        pickupCity: pickupArea?.city ?? "",
+        pickupState: pickupArea?.state ?? "",
+        pickupCountry: pickupArea?.country ?? "",
+        pickupDateTime: formatDateTime(data.pickupDateTime),
+        groupName: data.groupName,
+        name: data.fullName,
+        email: data.email,
+        phone: data.phone,
+        passengers: data.passengerCount,
+        bus: bus ? `${bus.capacity}-Passenger ${bus.vehicleType} (from $${bus.pricePerDay.toLocaleString("en-US")}/day)` : "",
+        bookingType: data.bookingType,
+        additionalInfo: data.additionalInfo,
+      },
+      data.attachments,
+      honeypotRef.current?.value ?? "",
     );
-  }
+    if (error) {
+      setSendError(error);
+      setSending(false);
+    }
+  };
 
   const progressPct = totalSteps > 1 ? ((step - 1) / (totalSteps - 1)) * 100 : 100;
 
@@ -746,8 +766,9 @@ export default function TourBusBookingForm({
             </Field>
             <Field label="Pickup Address *" error={errors.pickupAddress}>
               <Input
+                inputRef={pickupInputRef}
                 value={data.pickupAddress}
-                onChange={(v) => update("pickupAddress", v)}
+                onChange={(v) => { update("pickupAddress", v); setPickupArea(null); }}
                 placeholder="e.g. Toronto Pearson Airport (YYZ) or your hotel name & address"
               />
             </Field>
@@ -849,12 +870,24 @@ export default function TourBusBookingForm({
         </div>
       )}
 
+      {/* Spam trap — kept off-screen so people never see or fill it. */}
+      <div style={{ position: "absolute", left: -10000, width: 1, height: 1, overflow: "hidden" }} aria-hidden="true">
+        <label htmlFor="wg-website">Website</label>
+        <input ref={honeypotRef} id="wg-website" type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" />
+      </div>
+
+      {sendError && (
+        <p role="alert" style={{ color: "#B91C1C", fontSize: "0.875rem", fontWeight: 600, marginTop: "1.5rem" }}>
+          {sendError}
+        </p>
+      )}
+
       {/* Navigation */}
       <div className="wg-nav-row" style={{ marginTop: "2rem", paddingTop: "1.5rem", borderTop: "1px solid #F3F4F6" }}>
         <button
           className="wg-nav-btn"
           onClick={back}
-          disabled={step === 1}
+          disabled={step === 1 || sending}
           style={{
             display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
             padding: "0.625rem 1.25rem", borderRadius: 99,
@@ -888,11 +921,13 @@ export default function TourBusBookingForm({
           <button
             className="wg-nav-btn"
             onClick={submit}
+            disabled={sending}
             style={{
               display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
               padding: "0.625rem 1.75rem", borderRadius: 99,
               border: "none", background: "#1A2744",
-              color: "white", fontSize: "0.875rem", fontWeight: 700, cursor: "pointer",
+              color: "white", fontSize: "0.875rem", fontWeight: 700,
+              cursor: sending ? "wait" : "pointer", opacity: sending ? 0.7 : 1,
               transition: "transform 0.15s, box-shadow 0.15s",
             }}
             onMouseEnter={(e) => {
@@ -906,7 +941,7 @@ export default function TourBusBookingForm({
               btn.style.boxShadow = "none";
             }}
           >
-            Submit Request
+            {sending ? "Sending…" : "Submit Request"}
             <Send size={16} strokeWidth={2} fill="currentColor" />
           </button>
         )}

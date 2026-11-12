@@ -22,7 +22,8 @@ export default defineConfig({
   integrations: [
     react(),
     // Portal pages are a login-gated dashboard with mock data — excluded from
-    // the public sitemap, along with the noindex'd tour-bus-request page.
+    // the public sitemap, along with the noindex'd tour-bus-request and
+    // thank-you pages.
     // Matches "/portal/" itself and any "/portal/..." sub-path.
     //
     // Every /tour-bus bucket (all / country / country+state) is indexable on
@@ -38,6 +39,7 @@ export default defineConfig({
       filter: (page) =>
         !/\/portal(\/|$)/.test(page) &&
         !page.includes("/tour-bus/request") &&
+        !page.includes("/thank-you") &&
         !/\/tour-bus\/(?:[^/]+\/)*\d+\/?$/.test(page),
     }),
   ],
