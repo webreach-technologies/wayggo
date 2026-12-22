@@ -9,7 +9,7 @@ export const GET: APIRoute = ({ site }) => {
         "Disallow: /portal/",
         "Disallow: /api/",
         "",
-        `Sitemap: ${new URL("sitemap-index.xml", site ?? "https://wayggocharters.com").href}`,
+        `Sitemap: ${new URL("sitemap-0.xml", site ?? "https://wayggocharters.com").href}`,
         "",
       ].join("\n")
     : "User-agent: *\nDisallow: /\n";

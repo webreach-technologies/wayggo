@@ -114,6 +114,9 @@ const contacts = [
       if (typeof gtag === "function") {
         gtag("event", "generate_lead", { form_type: lead.form || "unknown" });
       }
+      // For GTM (GTM-M6KFF2FF): use a Custom Event trigger named "generate_lead".
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ event: "generate_lead", form_type: lead.form || "unknown" });
     })();
   </script>
 </BaseLayout>
